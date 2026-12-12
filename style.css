@@ -221,6 +221,12 @@ article p { max-width: 40ch; text-wrap: pretty; }
 .copy { max-width: 48ch; }
 .copy p + p { margin-top: 1em; }
 address { font-style: normal; }
+address a {
+  display: inline-block;
+  margin-top: .65em;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 
 .colophon {
   padding-block: 2em;
