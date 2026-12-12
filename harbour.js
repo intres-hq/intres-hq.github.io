@@ -32,15 +32,13 @@
 
   function prepare() {
     const day = layer(), evening = layer(), night = layer(), cover = layer();
-    const sun = layer(286, 286);
+    // Use only the ink inside the irregular printed edge.
+    const sun = layer(252, 252);
+    sun.beginPath();
+    sun.arc(126, 126, 126, 0, 2 * PI);
+    sun.clip();
+    sun.drawImage(print, 126 - 999, 126 - 169);
     day.drawImage(print, 0, 0);
-    // Lift the slightly irregular printed disc, including its speckled ink.
-    sun.drawImage(print, -856, -26);
-    const disc = sun.getImageData(0, 0, 286, 286);
-    for (let i = 0; i < disc.data.length; i += 4) {
-      disc.data[i + 3] = 255 * ramp(208, 112, disc.data[i + 1]);
-    }
-    sun.putImageData(disc, 0, 0);
     day.drawImage(print, 135, 20, 302, 298, 848, 18, 302, 298);
 
     const fleet = harbour(day);
@@ -299,6 +297,19 @@
     if (!ctx) return;
     const { day, evening, night, cover, sun, fleet, margin } = prepare();
     const orbit = layer(286, 286);
+    let radiusX, radiusY;
+
+    // The panorama fills a responsive box. Compensate for its two scales
+    // so the sun has the same radius in CSS pixels on both axes.
+    function resizeSun() {
+      const box = panel.getBoundingClientRect();
+      const sx = box.width / width, sy = box.height / height;
+      if (!sx || !sy) return;
+      const radius = 133 * Math.min(sx, sy);
+      radiusX = radius / sx;
+      radiusY = radius / sy;
+      paint(elapsed / 1000);
+    }
 
     function paint(seconds) {
       // Start both arcs with the sun just breaking the eastern skyline.
@@ -325,7 +336,8 @@
         // Only composite the moving disc's bounding box.
         const left = Math.round(x) - 143, top = Math.round(y) - 143;
         orbit.clearRect(0, 0, 286, 286);
-        orbit.drawImage(sun.canvas, x - 143 - left, y - 143 - top);
+        orbit.drawImage(sun.canvas, x - radiusX - left, y - radiusY - top,
+          2 * radiusX, 2 * radiusY);
         orbit.globalCompositeOperation = "destination-out";
         orbit.drawImage(cover.canvas, -left, -top);
         orbit.globalCompositeOperation = "source-over";
@@ -352,14 +364,14 @@
         frame = requestAnimationFrame(tick);
       }
     }
-    mobile.addEventListener("change", () => paint(elapsed / 1000));
+    new ResizeObserver(resizeSun).observe(panel);
     motion.addEventListener("change", update);
     document.addEventListener("visibilitychange", update);
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
     }).observe(panel);
-    paint(0);
+    resizeSun();
     canvas.hidden = false;
   }
 
