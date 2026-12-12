@@ -4,6 +4,7 @@
   const print = panel.querySelector("img");
   const canvas = panel.querySelector("canvas");
   const toggle = panel.querySelector("button");
+  const mobile = matchMedia("(max-width: 760px)");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const width = 1860, height = 845;
   const { sin, cos, PI } = Math;
@@ -126,7 +127,9 @@
       const wave = seconds * PI / 2 + i * 35.1;
       const length = (30 + 24 * cos(wave)) * (1 - i / 55);
       const left = x + sin(i * 19) * 24 + 8 * sin(wave) - length / 2;
-      if (left + length > 1167 || left < 625) continue;
+      const onBay = left >= 625 && left + length <= 1167;
+      const byBlinds = left >= 1667 && left + length <= width && y < 662;
+      if (!onBay && !byBlinds) continue;
       ctx.globalAlpha = strength * (.42 + .32 * sin(wave + .4));
       ctx.fillRect(left, y, length, 1 + .8 * cos(i * 8));
     }
@@ -238,10 +241,13 @@
     const orbit = layer(286, 286);
 
     function paint(seconds) {
-      // Start close to the printed composition and return to it every 36 s.
-      const time = (seconds + 18.4) % 36 - 18;
+      // Both paths start over the cathedral. On wide screens the sun
+      // crosses behind the figure and sets through the far window.
+      const compact = mobile.matches;
+      const time = (seconds + (compact ? 18.4 : 14.4)) % 36 - 18;
       const u = sin((clamp(time / 29 + .5) - .5) * PI);
-      const x = 989 + 230 * u, y = 160 + 528 * u * u;
+      const x = compact ? 989 + 230 * u : 1295 + 555 * sin(1.48 * u);
+      const y = 160 + 528 * u * u * (compact ? 1 : .16 + .84 * u * u);
       const amber = ramp(210, 505, y);
       const blue = ramp(555, 686, y);
       if (amber < 1) ctx.drawImage(day.canvas, 0, 0);
@@ -287,6 +293,7 @@
         frame = requestAnimationFrame(tick);
       }
     }
+    mobile.addEventListener("change", () => paint(elapsed / 1000));
     motion.addEventListener("change", () => { paused = motion.matches; update(); });
     toggle.addEventListener("click", () => { paused = !paused; update(); });
     document.addEventListener("visibilitychange", update);
