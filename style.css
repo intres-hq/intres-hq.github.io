@@ -220,13 +220,52 @@ article p { max-width: 40ch; text-wrap: pretty; }
 .copy, address { font-size: clamp(1.05rem, 1.4vw, 1.95rem); }
 .copy { max-width: 48ch; }
 .copy p + p { margin-top: 1em; }
-address { font-style: normal; }
+address { font-style: normal; margin-top: 1.6em; }
 address a {
   display: inline-block;
   margin-top: .65em;
   text-decoration: underline;
   text-underline-offset: .2em;
 }
+
+.enquiry { max-width: 29rem; }
+.enquiry label {
+  display: block;
+  margin-top: 1.5em;
+  font-size: .92em;
+  font-weight: 600;
+}
+
+.enquiry input {
+  margin-top: .4em;
+  width: 100%;
+  padding: .8em;
+  border: 1px solid #12343188;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 1rem "DM Sans", sans-serif;
+}
+
+.enquiry :is(input, button):focus-visible {
+  outline: 2px solid #ae3714;
+  outline-offset: 3px;
+}
+
+.enquiry button {
+  font-family: inherit;
+  cursor: pointer;
+  margin-top: 1.5em;
+}
+
+.enquiry button:disabled { opacity: .7; cursor: wait; }
+.error:not(:empty) { color: #962e0d; margin-top: .8em; }
+.thanks {
+  font: clamp(3rem, 5vw, 6rem)/1 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.02em;
+  outline: none;
+}
+.thanks span { color: var(--orange); }
 
 .colophon {
   padding-block: 2em;

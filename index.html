@@ -10,6 +10,7 @@
   <link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script src="contact.js" defer></script>
 </head>
 <body id="top">
   <header>
@@ -79,14 +80,31 @@
       <div class="split">
         <div>
           <p class="label">Contact</p>
-          <h2>Get in <em>touch.</em></h2>
+          <h2 id="contact-title">Get in <em>touch.</em></h2>
+          <address>
+            <strong>Intres Group Oy</strong><br>
+            Hämeentie 3<br>
+            00530 Helsinki, Finland<br>
+            <a href="mailto:helsinki@intres.fi">helsinki@intres.fi</a>
+          </address>
         </div>
-        <address>
-          <strong>Intres Group Oy</strong><br>
-          Hämeentie 3<br>
-          00530 Helsinki, Finland<br>
-          <a href="mailto:helsinki@intres.fi">helsinki@intres.fi</a>
-        </address>
+        <div class="enquiry">
+          <form method="post" action="/api/contact" aria-labelledby="contact-title" hidden>
+            <p>Leave your email address or phone number and we’ll be in touch.</p>
+            <label>Email address
+              <input type="email" name="email" autocomplete="email" maxlength="254">
+            </label>
+            <label>Phone number
+              <input type="tel" name="phone" autocomplete="tel" maxlength="32">
+            </label>
+            <p class="error" role="alert"></p>
+            <button type="submit" class="button solid">
+              <span>Contact me</span>
+              <span class="arrow" aria-hidden="true"></span>
+            </button>
+          </form>
+          <p class="thanks" tabindex="-1" hidden>Consider it <em>handled<span>.</span></em></p>
+        </div>
       </div>
       <div class="colophon">
         <span>Intres Group Oy &nbsp;·&nbsp; Business ID 3674935-5</span>
