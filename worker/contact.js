@@ -38,7 +38,7 @@ export default {
     try {
       await env.EMAIL.send({
         from: "office@contact.intres.fi",
-        to: "helsinki@intres.fi",
+        to: "lomake@intres.fi",
         subject: "Intres – yhteydenottopyyntö",
         text: lines.join("\n"),
         ...(email && { replyTo: email })

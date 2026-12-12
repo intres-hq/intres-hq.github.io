@@ -8,7 +8,7 @@
     { "pattern": "intres.fi/api/contact", "zone_name": "intres.fi" }
   ],
   "send_email": [
-    { "name": "EMAIL", "destination_address": "helsinki@intres.fi" }
+    { "name": "EMAIL", "destination_address": "lomake@intres.fi" }
   ],
   "ratelimits": [
     {
