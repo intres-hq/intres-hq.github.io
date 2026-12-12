@@ -241,10 +241,10 @@
     const orbit = layer(286, 286);
 
     function paint(seconds) {
-      // Both paths start over the cathedral. On wide screens the sun
-      // crosses behind the figure and sets through the far window.
+      // Start both arcs with the sun just breaking the eastern skyline.
       const compact = mobile.matches;
-      const time = (seconds + (compact ? 18.4 : 14.4)) % 36 - 18;
+      const sunrise = compact ? 7.4 : 6.4;
+      const time = (seconds + sunrise) % 36 - 18;
       const u = sin((clamp(time / 29 + .5) - .5) * PI);
       const x = compact ? 989 + 230 * u : 1295 + 555 * sin(1.48 * u);
       const y = 160 + 528 * u * u * (compact ? 1 : .16 + .84 * u * u);
