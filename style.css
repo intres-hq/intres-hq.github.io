@@ -228,26 +228,46 @@ address a {
   text-underline-offset: .2em;
 }
 
-.enquiry { max-width: 29rem; }
+.enquiry { max-width: 29em; min-width: 0; }
+.enquiry form > p:first-child { text-wrap: balance; }
 .enquiry label {
+  position: relative;
   display: block;
-  margin-top: 1.5em;
-  font-size: .92em;
-  font-weight: 600;
+  margin-top: 1em;
 }
 
 .enquiry input {
-  margin-top: .4em;
+  display: block;
   width: 100%;
-  padding: .8em;
-  border: 1px solid #12343188;
+  padding: 1.35em 0 .55em;
+  border: 0;
+  border-bottom: 1px solid #12343188;
   border-radius: 0;
   background: transparent;
   color: inherit;
-  font: 400 1rem "DM Sans", sans-serif;
+  font: inherit;
 }
 
-.enquiry :is(input, button):focus-visible {
+.enquiry label span {
+  position: absolute;
+  inset: 0 auto auto 0;
+  font-weight: 500;
+  transform-origin: left top;
+  transform: scale(.8);
+  pointer-events: none;
+}
+
+.enquiry input:placeholder-shown:not(:focus) + span {
+  transform: translateY(1.35em);
+}
+
+.enquiry input:focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 1px var(--orange);
+}
+
+.enquiry button:focus-visible {
   outline: 2px solid #ae3714;
   outline-offset: 3px;
 }
@@ -255,7 +275,7 @@ address a {
 .enquiry button {
   font-family: inherit;
   cursor: pointer;
-  margin-top: 1.5em;
+  margin-top: 2em;
 }
 
 .enquiry button:disabled { opacity: .7; cursor: wait; }
@@ -327,4 +347,5 @@ address a {
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  .enquiry label span { transition: transform .16s ease; }
 }

@@ -9,7 +9,7 @@
   <link rel="icon" href="images/intres.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="contact.js" defer></script>
 </head>
 <body id="top">
@@ -90,12 +90,14 @@
         </div>
         <div class="enquiry">
           <form method="post" action="/api/contact" aria-labelledby="contact-title" hidden>
-            <p>Leave your email address or phone number and we’ll be in touch.</p>
-            <label>Email address
-              <input type="email" name="email" autocomplete="email" maxlength="254">
+            <p>Leave your email or phone number and we’ll be in touch.</p>
+            <label>
+              <input type="email" name="email" autocomplete="email" maxlength="254" placeholder=" ">
+              <span>Email address</span>
             </label>
-            <label>Phone number
-              <input type="tel" name="phone" autocomplete="tel" maxlength="32">
+            <label>
+              <input type="tel" name="phone" autocomplete="tel" maxlength="32" placeholder=" ">
+              <span>Phone number</span>
             </label>
             <p class="error" role="alert"></p>
             <button type="submit" class="button solid">
