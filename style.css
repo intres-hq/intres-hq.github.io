@@ -50,14 +50,7 @@ a:focus-visible { outline: 3px solid #ae3714; outline-offset: 5px; }
 .masthead, .colophon { justify-content: space-between; }
 .masthead { min-height: clamp(80px, 6.8vw, 122px); }
 
-.brand {
-  gap: .26em;
-  font: 500 clamp(2rem, 2.85vw, 3.25rem)/1 "Times New Roman", serif;
-  letter-spacing: .035em;
-  text-transform: uppercase;
-}
-
-.brand img { width: .87em; height: auto; }
+.brand img { width: clamp(150px, 12.5vw, 224px); height: auto; }
 
 nav {
   gap: 3.4vw;
@@ -162,7 +155,6 @@ nav a:not(.button):hover, .colophon a:hover {
 .panorama canvas {
   position: absolute;
   inset: 0;
-  mask-image: linear-gradient(98deg, transparent 28%, black 43%);
 }
 
 .panorama button {
@@ -369,7 +361,7 @@ address a {
 @media (max-width: 760px) {
   :root { --gutter: 6vw; }
   .masthead { min-height: 72px; }
-  .brand { font-size: 1.75rem; }
+  .brand img { width: clamp(114px, 36vw, 150px); }
   nav { gap: 4vw; font-size: .88rem; }
   nav .button { font-size: .85rem; gap: .8em; padding: .85em 1em; }
 
@@ -390,7 +382,6 @@ address a {
     mask-image: none;
   }
 
-  .panorama canvas { mask-image: none; }
   .panorama button {
     right: auto;
     left: calc(45vw + 1rem);

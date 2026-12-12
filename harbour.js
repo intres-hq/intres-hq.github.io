@@ -44,6 +44,18 @@
     sun.putImageData(disc, 0, 0);
     day.drawImage(print, 135, 20, 302, 298, 848, 18, 302, 298);
 
+    const fleet = harbour(day);
+    // Fade back to the repaired quay at the headline, so the stationary
+    // ferry in the source image cannot show through the animated scene.
+    const margin = layer(860, height);
+    margin.drawImage(day.canvas, 0, 0);
+    const fade = margin.createLinearGradient(560, 0, 860, 0);
+    fade.addColorStop(0, "black");
+    fade.addColorStop(1, "transparent");
+    margin.globalCompositeOperation = "destination-in";
+    margin.fillStyle = fade;
+    margin.fillRect(0, 0, 860, height);
+
     cover.fill(cathedral);
     // Keep the roofs, collar and shirt out of the sky cutout.
     cover.fill(new Path2D(`
@@ -83,10 +95,11 @@
       }
     }
     cover.putImageData(mask, 0, 0);
+    cover.fillRect(0, 540, 621, height - 540);
     evening.putImageData(dusk, 0, 0);
     night.putImageData(dark, 0, 0);
     lights(night);
-    return { day, evening, night, cover, sun };
+    return { day, evening, night, cover, sun, fleet, margin };
   }
 
   function lights(ctx) {
@@ -149,95 +162,143 @@
     ctx.globalAlpha = 1;
   }
 
-  // Draw a tapering ribbon along a rising stream of smoke. Older sections
-  // remember the motion of the tip when they left it.
-  function smoke(ctx, start, end, opacity, colour, position) {
-    const points = [];
-    for (let n = 0; n <= 44; n++) {
-      const f = n / 44;
-      const [x, y, radius] = position(start + (end - start) * f);
-      points.push([x, y, radius * sin(PI * f) ** .65]);
-    }
-    ctx.globalAlpha = opacity;
-    ctx.fillStyle = colour;
-    ctx.beginPath();
-    for (const [x, y, radius] of points) ctx.lineTo(x - radius, y);
-    for (const [x, y, radius] of points.reverse()) ctx.lineTo(x + radius, y);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+  // Lift the hulls from the print before rebuilding the quay behind them.
+  function vessel(left, top, w, h, outline) {
+    const boat = layer(w, h);
+    boat.translate(-left, -top);
+    boat.clip(new Path2D(outline));
+    boat.drawImage(print, 0, 0);
+    return boat.canvas;
   }
 
-  function drag(t) {
-    const phase = ((t % 12) + 12) % 12;
-    return ramp(.2, 2.4, phase) * ramp(4.8, 2.9, phase);
+  function harbour(day) {
+    const ferry = vessel(666, 546, 214, 83, `
+      M668 601 L689 603 V592 H710 V583 L752 580 V549 H768 L770 578
+      L774 577 V571 L790 570 V577 H795 V589 L816 588 V601
+      L877 593 L866 628 L675 629 Z`);
+    const yacht = vessel(1082, 610, 87, 19, `
+      M1083 618 L1099 619 L1104 617 L1111 620 L1135 615 L1140 618
+      L1168 616 L1165 626 L1150 628 L1087 628 Z`);
+
+    // Continue the original rows of windows, stonework and water. All the
+    // sampling comes from the same print so the grain survives at every hour.
+    const patch = (x, y, w, h, source, sourceY = y) =>
+      day.drawImage(print, source, sourceY, w, h, x, y, w, h);
+    patch(812, 462, 19, 50, 789);
+    patch(803, 511, 30, 25, 775);
+    patch(692, 510, 6, 38, 699);
+    for (let x = 666; x < 810; x += 48) patch(x, 548, 48, 57, 934, 543);
+    patch(810, 536, 70, 67, 855);
+    patch(810, 580, 40, 22, 882);
+    patch(808, 515, 22, 23, 830);
+    patch(827, 530, 13, 9, 840);
+    for (let x = 662; x < 880; x += 55) patch(x, 602, 55, 27, 908);
+    for (let x = 666; x < 882; x += 44) patch(x, 629, 44, 44, 930, 646);
+    patch(1105, 510, 8, 29, 1095);
+    patch(1092, 539, 50, 62, 1042);
+    patch(1081, 601, 88, 27, 976);
+    patch(1094, 628, 62, 90, 934, 656);
+    return { ferry, yacht, deck: layer(214, 83) };
   }
 
-  function cigarette(ctx, seconds, darkness) {
-    const t = seconds + 1.4;
-    const inhale = drag(t);
-    const angle = s => -.28 + .2 * drag(s) + .015 * sin(PI * s / 3);
-    const lipX = 1324, lipY = 166, length = 57;
-    const value = Math.round(darkness * 175);
-    const ink = `rgb(${39 + value} ${68 + value} ${72 + value * .8})`;
+  const waterView = new Path2D(`
+    M620 435 H1208 L1199 493 L1205 508 L1192 522 L1197 561
+    L1186 579 L1175 637 L1179 652 L1169 685 L1180 762 H620 Z`);
+  const rigging = new Path2D(`
+    M155 137 V0 M136 120 L155 22 L185 129`);
+  const stays = new Path2D(`
+    M29 129 V49 M4 138 L29 82 L45 119 M27 119 H47`);
+  const yachtRig = new Path2D(`
+    M26 155 V48 M7 155 L26 82 L42 155 M63 153 V75 M43 153 L63 125`);
+
+  function boats(ctx, fleet, seconds, amber, blue) {
+    const phase = seconds * PI / 18;
+    const vesselLight = 1 - .25 * amber - .36 * blue;
+    const ink = `rgb(${255 * vesselLight} ${224 * vesselLight} ${172 * vesselLight})`;
     ctx.save();
-    ctx.translate(lipX, lipY);
-    ctx.rotate(angle(t));
-    ctx.fillStyle = "#673f29";
-    ctx.fillRect(-length, -3.4, length, 6.8);
-    ctx.fillStyle = "#d08639";
-    ctx.fillRect(-14, -2.6, 14, 5);
-    ctx.fillStyle = "#fff4d8";
-    ctx.fillRect(-length + 6, -2.6, length - 20, 4.7);
-    ctx.fillStyle = "#504a41";
-    ctx.fillRect(-length - 1, -3, 5, 6);
-    ctx.translate(-length + 3, 0);
-    ctx.fillStyle = "#ed4c16";
-    ctx.fillRect(-1, -3.6, 4, 7.2);
-    ctx.globalAlpha = .86 * inhale;
-    const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 14);
-    glow.addColorStop(0, "#ffbc44");
-    glow.addColorStop(.33, "#ff6029bc");
-    glow.addColorStop(1, "#fa471600");
-    ctx.fillStyle = glow;
-    ctx.fillRect(-14, -14, 28, 28);
-    ctx.fillStyle = "#fff4b1";
-    ctx.fillRect(-1, -3.5, 4.3, 7);
+    ctx.clip(waterView);
+    // The moored boat responds to two waves with different periods.
+    const roll = .035 * sin(phase * 7) + .014 * sin(phase * 10);
+    const sway = 2 * cos(phase * 5);
+    const bob = 1.4 * sin(phase * 8 + .5);
+    ctx.save();
+    ctx.translate(1125 + sway, 626 + bob);
+    ctx.rotate(roll);
+    ctx.translate(-43, -162);
+    ctx.strokeStyle = "#233e3e";
+    ctx.lineWidth = 1.25;
+    ctx.stroke(yachtRig);
+    ctx.globalAlpha = vesselLight;
+    ctx.drawImage(fleet.yacht, 0, 146);
     ctx.restore();
-
-    for (let i = 0; i < 2; i++) {
-      smoke(ctx, 0, 1, i ? .14 : .34, ink, u => {
-        const a = angle(t - 2.4 * u);
-        const curl = sin(13 * u - t * PI / 3 + i * .8);
-        const drift = cos(7 * u - t * PI / 6);
-        return [
-          lipX - length * cos(a) - u * (58 + 28 * curl + 25 * drift + i * 22),
-          lipY - length * sin(a) - u * 169,
-          1.8 + u * (6 + 3 * drift)
-        ];
-      });
+    for (let i = 0; i < 17; i++) {
+      const wave = cos(phase * 10 + i * 18);
+      ctx.globalAlpha = .85 - i / 21;
+      ctx.fillStyle = i % 3 ? ink : "#f2ae54";
+      const middle = 1125 + sway + wave * 4 + roll * i * 15;
+      ctx.fillRect(middle - 11 + i / 2, 631 + i * 4 + bob, 20 - i + 3 * wave, 2);
     }
+    ctx.globalAlpha = 1;
 
-    // After each draw a wider, paler plume drifts out and disperses.
-    const breath = (t % 12) - 3.5;
-    if (breath < 0 || breath > 6) return;
-    const fade = ramp(0, .85, breath) * ramp(6, 2.1, breath);
-    for (let i = 0; i < 5; i++) {
-      smoke(ctx, Math.max(0, breath - 2.7), breath, .065 * fade, ink, age => {
-        const f = age / 6;
-        return [
-          lipX - 2 - 64 * (1 - Math.exp(-2 * age)) - 142 * f
-            + 34 * f * sin(14 * f - breath + i * 1.7),
-          lipY - 7 - 193 * f ** 1.1 + 26 * f * cos(15 * f + i),
-          9 + 35 * f
-        ];
-      });
+    // The ferry crosses the open water, disappearing behind the man's sleeve.
+    const t = (seconds + 5) % 36 - 5;
+    const x = t < 0 ? 621 + 45 * ((t + 5) / 5) ** 2 : 666 + t * 18;
+    const y = 629 + 38 * ramp(0, 18, t) + 1.2 * sin(phase * 9);
+    const pitch = .009 * sin(phase * 6) + .004 * sin(phase * 11);
+    if (x < 1280) {
+      const opacity = ramp(-5, -.8, t) * ramp(31, 29, t);
+      const deck = fleet.deck;
+      deck.clearRect(0, 0, 214, 83);
+      deck.drawImage(fleet.ferry, 0, 0);
+      deck.globalCompositeOperation = "source-atop";
+      deck.fillStyle = `rgba(14, 43, 53, ${.15 * amber + .5 * blue})`;
+      deck.fillRect(0, 0, 214, 83);
+      if (blue) {
+        deck.fillStyle = `rgba(255, 211, 128, ${blue})`;
+        for (let i = 0; i < 10; i++) deck.fillRect(52 + 6.35 * i, 41 - i * .24, 3, 3.5);
+      }
+      deck.globalCompositeOperation = "source-over";
+
+      // Broken bands of reflected hull follow its pitch and forward motion.
+      ctx.save();
+      ctx.translate(x + 106, y);
+      ctx.rotate(pitch);
+      for (let i = 0; i < 25; i++) {
+        const wave = sin(phase * 9 + i * 11);
+        const inset = i * 2 + 5 * wave + 12 * (1 + sin(i * 35 + phase * 7));
+        const span = 196 - 2 * inset;
+        ctx.globalAlpha = opacity * (.88 - i / 29) * (.8 + .2 * wave);
+        ctx.drawImage(deck.canvas, 9 + inset, 76 - i * 2, span, 2,
+          -99 + inset + wave * (5 + i * .6), 1 + i * 2.6, span, 1.5 + .52 * wave);
+      }
+      ctx.restore();
+      ctx.fillStyle = ink;
+      for (let i = 0; i < 16; i++) {
+        const wake = (i * 43 + seconds * 20) % 120;
+        ctx.globalAlpha = opacity * .68 * (1 - wake / 120);
+        ctx.fillRect(x - wake, y - 2 + sin(i * 5) * (.8 + wake * .09), 16 + 9 * sin(i), 1.3);
+      }
+      ctx.globalAlpha = opacity;
+      ctx.save();
+      ctx.translate(x + 106, y);
+      ctx.rotate(pitch);
+      ctx.translate(-106, -164);
+      ctx.strokeStyle = "#233c3c";
+      ctx.lineWidth = 1.4;
+      ctx.stroke(rigging);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.1;
+      ctx.stroke(stays);
+      ctx.drawImage(deck.canvas, 0, 81);
+      ctx.restore();
     }
+    ctx.restore();
   }
 
   function animate() {
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
-    const { day, evening, night, cover, sun } = prepare();
+    const { day, evening, night, cover, sun, fleet, margin } = prepare();
     const orbit = layer(286, 286);
 
     function paint(seconds) {
@@ -260,6 +321,7 @@
         ctx.drawImage(night.canvas, 0, 0);
       }
       ctx.globalAlpha = 1;
+      if (!compact && amber) ctx.drawImage(margin.canvas, 0, 0);
       if (y < 685) {
         // Only composite the moving disc's bounding box.
         const left = Math.round(x) - 143, top = Math.round(y) - 143;
@@ -272,7 +334,7 @@
       }
       if (blue < 1) reflection(ctx, x, seconds, (.42 + .58 * amber) * (1 - blue));
       if (blue) harbourLights(ctx, seconds, blue);
-      cigarette(ctx, seconds, blue);
+      boats(ctx, fleet, seconds, amber, blue);
     }
 
     let visible = false, paused = motion.matches, frame, last, elapsed = 0;
