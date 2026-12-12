@@ -157,44 +157,6 @@ nav a:not(.button):hover, .colophon a:hover {
   inset: 0;
 }
 
-.panorama button {
-  position: absolute;
-  bottom: 1rem;
-  right: 1rem;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid #faf5e985;
-  background: #123431b3;
-  color: var(--paper);
-  cursor: pointer;
-}
-
-.panorama button::before {
-  content: "";
-  display: block;
-  margin: auto;
-  width: 5px;
-  height: 13px;
-  border-inline: 3px solid;
-}
-
-.panorama .paused::before {
-  width: 0;
-  height: 0;
-  transform: translateX(1px);
-  border: 7px solid transparent;
-  border-left: 11px solid;
-  border-right: 0;
-}
-
-.panorama button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-
-@media (hover: hover) {
-  .panorama button { opacity: 0; }
-  .hero:hover .panorama button, .panorama button:focus-visible { opacity: 1; }
-}
-
 .label {
   display: flex;
   align-items: center;
@@ -380,14 +342,6 @@ address a {
     align-self: flex-end;
     margin-top: 2rem;
     mask-image: none;
-  }
-
-  .panorama button {
-    right: auto;
-    left: calc(45vw + 1rem);
-    bottom: .75rem;
-    width: 36px;
-    height: 36px;
   }
 
   h1 { font-size: min(21vw, 6.6rem); margin-block: .26em .32em; }

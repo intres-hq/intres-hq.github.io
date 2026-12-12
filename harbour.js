@@ -3,7 +3,6 @@
   const panel = document.querySelector(".panorama");
   const print = panel.querySelector("img");
   const canvas = panel.querySelector("canvas");
-  const toggle = panel.querySelector("button");
   const mobile = matchMedia("(max-width: 760px)");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const width = 1860, height = 845;
@@ -337,7 +336,7 @@
       boats(ctx, fleet, seconds, amber, blue);
     }
 
-    let visible = false, paused = motion.matches, frame, last, elapsed = 0;
+    let visible = false, frame, last, elapsed = 0;
     function tick(now) {
       if (now - last >= 1000 / 30 - 1) {
         elapsed += Math.min(now - last, 100);
@@ -348,23 +347,20 @@
     }
     function update() {
       cancelAnimationFrame(frame);
-      toggle.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
-      toggle.classList.toggle("paused", paused);
-      if (visible && !paused && !document.hidden) {
+      if (visible && !motion.matches && !document.hidden) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
       }
     }
     mobile.addEventListener("change", () => paint(elapsed / 1000));
-    motion.addEventListener("change", () => { paused = motion.matches; update(); });
-    toggle.addEventListener("click", () => { paused = !paused; update(); });
+    motion.addEventListener("change", update);
     document.addEventListener("visibilitychange", update);
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
     }).observe(panel);
     paint(0);
-    canvas.hidden = toggle.hidden = false;
+    canvas.hidden = false;
   }
 
   // The unmodified illustration stays visible if decoding fails.
